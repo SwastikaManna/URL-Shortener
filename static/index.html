@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Neat URL Shortener</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #282c34;
+    color: white;
+    max-width: 600px;
+    margin: 60px auto;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0px 0px 20px #61dafb;
+  }
+  h1 {
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: #61dafb;
+    text-align: center;
+    letter-spacing: 2px;
+  }
+  label {
+    font-weight: 600;
+    display: block;
+    margin-bottom: 10px;
+    font-size: 1.1em;
+  }
+  input[type="url"] {
+    width: 100%;
+    padding: 15px;
+    font-size: 1em;
+    border-radius: 8px;
+    border: none;
+    margin-bottom: 20px;
+    box-sizing: border-box;
+  }
+  button {
+    background: #61dafb;
+    border: none;
+    color: #282c34;
+    padding: 14px 24px;
+    font-size: 1.1em;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+  button:hover {
+    background: #21a1f1;
+  }
+  #result {
+    margin-top: 25px;
+    background: #20232a;
+    padding: 20px;
+    border-radius: 10px;
+    word-wrap: break-word;
+    font-size: 1.15em;
+    user-select: text;
+  }
+  a {
+    color: #61dafb;
+    text-decoration: none;
+    font-weight: 700;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  .footer {
+    margin-top: 50px;
+    font-size: 0.9em;
+    opacity: 0.4;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<h1>Neat URL Shortener</h1>
+
+<label for="urlInput">Enter the URL to shorten</label>
+<input type="url" id="urlInput" placeholder="https://example.com" required />
+<button onclick="shortenUrl()">Shorten URL</button>
+
+<div id="result"></div>
+
+<div class="footer">
+  Powered by FastAPI &amp; SQLite | Designed for fun &amp; speed 🚀
+</div>
+
+<script>
+  async function shortenUrl() {
+    const urlInput = document.getElementById('urlInput');
+    const resultDiv = document.getElementById('result');
+    const url = urlInput.value.trim();
+
+    if (!url) {
+      alert("Please enter a valid URL.");
+      return;
+    }
+
+    resultDiv.textContent = "Shortening...";
+    try {
+      const response = await fetch('/api/shorten', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ url }),
+      });
+      if (!response.ok) throw new Error("Failed to shorten URL");
+      const data = await response.json();
+      resultDiv.innerHTML = `Short URL: <a href="${data.short_url}" target="_blank">${data.short_url}</a>`;
+    } catch (error) {
+      resultDiv.textContent = "Error: " + error.message;
+    }
+  }
+</script>
+</body>
+</html>
